@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aurora ValidaPro Elite v9.1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --aurora-red: #E30613; --aurora-orange: #F7941D; --bg-dark: #0a0c10; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-dark); color: #ffffff; margin: 0; overflow: hidden; height: 100vh; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .tela-mestra { display: none; height: 100vh; width: 100%; position: fixed; top: 0; left: 0; z-index: 100; background: var(--bg-dark); flex-direction: column; }
+        .tela-mestra.ativa { display: flex !important; }
+        .app-main { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 130px; width: 100%; max-width: 500px; margin: 0 auto; }
+        .aba-pagina { display: none; }
+        .aba-pagina.ativa { display: block !important; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; } }
+
+        /* Chat e IA */
+        .chat-scroll { height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 15px; border-radius: 20px; background: rgba(0,0,0,0.2); }
+        .msg { max-width: 80%; padding: 12px 16px; border-radius: 18px; font-size: 13px; line-height: 1.4; }
+        .msg-me { align-self: flex-end; background: var(--aurora-orange); border-bottom-right-radius: 4px; }
+        .msg-other { align-self: flex-start; background: #21262d; border-bottom-left-radius: 4px; }
+        .msg-ia { align-self: flex-start; background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-bottom-left-radius: 4px; color: white; }
+
+        .input-premium { background: #161b22; border: 1px solid #30363d; height: 55px; border-radius: 18px; padding: 0 18px; width: 100%; color: white; outline: none; }
+        .btn-aurora { background: linear-gradient(135deg, var(--aurora-red), var(--aurora-orange)); height: 58px; border-radius: 20px; font-weight: 800; width: 100%; color: white; transition: 0.3s; }
+        .btn-aurora:active { transform: scale(0.95); }
+
+        .nav-bar { background: rgba(13, 17, 23, 0.95); backdrop-filter: blur(20px); border-top: 1px solid #21262d; height: 85px; position: fixed; bottom: 0; width: 100%; display: flex; justify-content: space-around; z-index: 1000; padding-bottom: 10px; }
+        .nav-btn { color: #8b949e; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 8px; font-weight: 800; gap: 4px; }
+        .nav-btn.ativa { color: var(--aurora-orange); }
+
+        /* Calendário */
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+        .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.03); }
+        .pay-salary { background: #10b981 !important; color: white; }
+        .pay-benefits { background: var(--aurora-orange) !important; color: white; }
+
+        .uni-row { background: #161b22; padding: 8px 12px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; border: 1px solid #21262d; font-size: 10px; font-weight: bold; text-transform: uppercase; }
+        .input-uni { background: #0a0c10; border: 1px solid #30363d; color: white; border-radius: 8px; text-align: center; width: 65px; padding: 4px; }
+    </style>
+</head>
+<body>
+
+<!-- TELA LOGIN -->
+<div id="TELA_LOGIN" class="tela-mestra ativa items-center justify-center p-8">
+    <div class="w-full max-w-sm space-y-10 text-center">
+        <h1 class="text-4xl font-black italic tracking-tighter text-white">Aurora <span class="text-orange-500">ValidaPro</span></h1>
+        <div class="glass p-8 rounded-[2.5rem] space-y-4">
+            <input type="email" id="log_email" class="input-premium" placeholder="E-mail">
+            <input type="password" id="log_pass" class="input-premium" placeholder="Senha">
+            <button onclick="fazerLogin()" class="btn-aurora w-full">ENTRAR</button>
+        </div>
+        <!-- Texto Alterado conforme pedido -->
+        <button onclick="irParaCadastro()" class="text-slate-500 font-bold text-[11px] uppercase underline tracking-widest">CRIAR CONTA</button>
+    </div>
+</div>
+
+<!-- TELA CADASTRO -->
+<div id="TELA_CADASTRO" class="tela-mestra items-center justify-center p-8">
+    <div class="w-full max-w-sm space-y-8 text-center">
+        <h2 class="text-3xl font-black uppercase italic">Novo Cadastro</h2>
+        <div class="glass p-8 rounded-[2.5rem] space-y-4">
+            <input type="text" id="reg_nome" class="input-premium" placeholder="Nome Completo">
+            <input type="email" id="reg_email" class="input-premium" placeholder="E-mail Corporativo">
+            <input type="password" id="reg_pass" class="input-premium" placeholder="Senha">
+            <button onclick="registrar()" class="btn-aurora w-full" style="background: #10b981;">FINALIZAR</button>
+        </div>
+        <button onclick="irParaLogin()" class="text-slate-500 font-bold text-[11px] uppercase underline tracking-widest">Voltar</button>
+    </div>
+</div>
+
+<!-- TELA APP PRINCIPAL -->
+<div id="TELA_APP" class="tela-mestra">
+    <header class="p-4 flex justify-between items-center glass border-none mx-4 mt-4 rounded-3xl">
+        <div class="flex items-center gap-3" onclick="mudarAba('perfil')">
+            <div class="w-11 h-11 rounded-2xl border-2 border-orange-500 overflow-hidden">
+                <img id="header_pic" src="" class="w-full h-full object-cover">
+            </div>
+            <div>
+                <p id="header_cargo" class="text-[8px] font-bold text-orange-500 uppercase">Supervisor</p>
+                <h2 id="header_nome" class="text-xs font-black text-white uppercase truncate max-w-[110px]">...</h2>
+            </div>
+        </div>
+        <button onclick="logout()" class="text-red-500"><i class="fas fa-power-off text-xl"></i></button>
+    </header>
+
+    <div class="app-main">
+        <!-- HOME -->
+        <div id="tab_home" class="aba-pagina ativa">
+            <div class="bg-gradient-to-br from-orange-600 to-red-600 rounded-[2.5rem] p-7 mb-6 shadow-2xl relative overflow-hidden">
+                <p class="text-white/80 text-[10px] font-bold uppercase mb-1">Alertas Críticos</p>
+                <h3 class="text-7xl font-black text-white" id="crit_count">0</h3>
+            </div>
+
+            <div class="flex gap-2 mb-6">
+                <button onclick="mudarAba('ia')" class="flex-1 glass p-4 rounded-2xl border-blue-500/20 text-center">
+                    <i class="fas fa-robot text-blue-500 mb-1"></i>
+                    <p class="text-[9px] font-black uppercase text-blue-400">IA Aurora</p>
+                </button>
+                <button onclick="mudarAba('agenda')" class="flex-1 glass p-4 rounded-2xl text-center">
+                    <p class="text-[9px] font-black uppercase text-slate-500">Próximo Pagto</p>
+                    <p class="text-xs font-black text-orange-500">Dia 05 / 15</p>
+                </button>
+            </div>
+
+            <div id="feed_noticias" class="space-y-3"></div>
+        </div>
+
+        <!-- IA ASSISTENTE -->
+        <div id="tab_ia" class="aba-pagina">
+            <div class="flex items-center gap-3 mb-4 bg-blue-500/10 p-4 rounded-2xl border border-blue-500/20">
+                <i class="fas fa-robot text-2xl text-blue-500"></i>
+                <h2 class="text-sm font-black uppercase">IA Assistente (Trabalho)</h2>
+            </div>
+            <div id="ia_container" class="chat-scroll glass mb-4">
+                <div class="msg-ia msg">Olá! Sou a IA Aurora. Posso te ajudar com dúvidas sobre prazos, FIFO, organização de gôndola ou pedidos de materiais. Como posso ser útil no seu trabalho hoje?</div>
+            </div>
+            <div class="flex gap-2">
+                <input type="text" id="ia_input" class="input-premium flex-1" placeholder="Dúvida profissional...">
+                <button onclick="perguntarIA()" class="w-14 h-14 bg-blue-600 rounded-2xl text-white text-xl"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <!-- LIVE CHAT GLOBAL -->
+        <div id="tab_chat" class="aba-pagina">
+            <div class="flex items-center justify-between mb-4 px-2">
+                <h2 class="text-xl font-black uppercase text-emerald-500 italic">Chat Time Aurora</h2>
+                <span class="text-[8px] font-bold text-emerald-500 bg-emerald-500/10 px-2 py-1 rounded-full">AO VIVO</span>
+            </div>
+            <div id="chat_container" class="chat-scroll glass mb-4"></div>
+            <div class="flex gap-2">
+                <input type="text" id="chat_input" class="input-premium flex-1" placeholder="Mensagem ao time...">
+                <button onclick="enviarMensagem()" class="w-14 h-14 bg-emerald-500 rounded-2xl text-white"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <!-- SUPORTE SUPERVISOR -->
+        <div id="tab_suporte" class="aba-pagina">
+            <div class="glass p-6 rounded-[2.5rem] space-y-6">
+                <h3 class="font-black uppercase text-sm border-l-4 border-orange-500 pl-3">Requisições</h3>
+                <input type="text" id="msg_loja_input" class="input-premium" placeholder="Unidade Visitada">
+                
+                <p class="text-[10px] font-black uppercase text-slate-500">Merchandising</p>
+                <div id="merch_list" class="grid grid-cols-2 gap-2">
+                    <label class="merch-card glass"><input type="checkbox" value="Etiqueta Aurora"> Etq Aurora</label>
+                    <label class="merch-card glass"><input type="checkbox" value="Etiqueta Nobre"> Etq Nobre</label>
+                    <label class="merch-card glass"><input type="checkbox" value="Fita Cross"> Fita Cross</label>
+                    <label class="merch-card glass"><input type="checkbox" value="Wobbler"> Wobbler</label>
+                    <label class="merch-card glass"><input type="checkbox" value="Stopper"> Stopper</label>
+                    <label class="merch-card glass"><input type="checkbox" value="Precificadores"> Precific.</label>
+                    <label class="merch-card glass"><input type="checkbox" value="Cartazes"> Cartazes</label>
+                </div>
+
+                <p class="text-[10px] font-black uppercase text-slate-500">Uniformes (11 Itens)</p>
+                <div class="space-y-1 overflow-y-auto max-h-52">
+                    <div class="uni-row"><span>Bota</span><input type="number" id="uni_bota" class="input-uni"></div>
+                    <div class="uni-row"><span>Calça Térmica</span><input type="text" id="uni_calca_term" class="input-uni"></div>
+                    <div class="uni-row"><span>Calça Aurora</span><input type="text" id="uni_calca_aur" class="input-uni"></div>
+                    <div class="uni-row"><span>Camisa Aurora</span><input type="text" id="uni_camisa_aur" class="input-uni"></div>
+                    <div class="uni-row"><span>Boné Aurora</span><input type="number" id="uni_bone" class="input-uni"></div>
+                    <div class="uni-row"><span>Luva Térmica</span><input type="text" id="uni_luva_term" class="input-uni"></div>
+                    <div class="uni-row"><span>Luva Corte</span><input type="text" id="uni_luva_cor" class="input-uni"></div>
+                    <div class="uni-row"><span>Japona</span><input type="text" id="uni_japona" class="input-uni"></div>
+                    <div class="uni-row"><span>Balaclava</span><input type="text" id="uni_bala" class="input-uni"></div>
+                    <div class="uni-row"><span>Meia Térmica</span><input type="number" id="uni_meia" class="input-uni"></div>
+                    <div class="uni-row"><span>Jaleco Aurora</span><input type="text" id="uni_jaleco" class="input-uni"></div>
+                </div>
+                <button onclick="zapSuporte()" class="btn-aurora w-full">ENVIAR VIA WHATSAPP</button>
+            </div>
+        </div>
+
+        <!-- AGENDA -->
+        <div id="tab_agenda" class="aba-pagina">
+            <div class="flex justify-between items-end mb-4 px-2">
+                <h2 class="text-xl font-black uppercase italic border-l-4 border-emerald-500 pl-3">Calendário</h2>
+                <select id="cal_year" class="bg-white/5 border-none text-[10px] font-bold rounded-lg px-2 py-1" onchange="generateCalendar()">
+                    <option value="2026">2026</option><option value="2027">2027</option>
+                </select>
+            </div>
+            <div class="glass p-6 rounded-[2.5rem] mb-6">
+                <div class="flex justify-between items-center mb-6 text-orange-500 font-black uppercase">
+                    <button onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+                    <h3 id="cal_month_name">Janeiro</h3>
+                    <button onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="cal-grid" id="calendar_grid"></div>
+            </div>
+        </div>
+
+        <!-- ESTOQUE / LOJA -->
+        <div id="tab_estoque" class="aba-pagina"><h2 class="text-xl font-black uppercase mb-4 border-l-4 border-blue-500 pl-3">Depósito</h2><div id="lista_est" class="space-y-3"></div></div>
+        <div id="tab_loja" class="aba-pagina"><h2 class="text-xl font-black uppercase mb-4 border-l-4 border-orange-500 pl-3 text-orange-500">Loja (Gôndola)</h2><div id="lista_loj" class="space-y-3"></div></div>
+
+        <!-- ADD/EDIT -->
+        <div id="tab_add" class="aba-pagina">
+            <div class="glass p-6 rounded-[2.5rem] space-y-4">
+                <h2 id="form_title" class="text-xl font-black text-center uppercase">Registrar Item</h2>
+                <input type="hidden" id="edit_id">
+                <div class="h-40 bg-black/40 rounded-3xl border-2 border-dashed border-white/10 flex items-center justify-center relative overflow-hidden" onclick="document.getElementById('in_foto').click()">
+                    <p id="txt_foto" class="text-[10px] font-bold text-slate-500 uppercase">Tirar Foto Lote</p>
+                    <img id="prev_foto" class="hidden absolute inset-0 w-full h-full object-cover">
+                    <input type="file" id="in_foto" accept="image/*" class="hidden" onchange="tratarFoto(this, 'picProd')">
+                </div>
+                <select id="in_loc" class="input-premium font-bold text-orange-500">
+                    <option value="estoque">📦 No Depósito</option><option value="loja">🏬 Na Loja</option>
+                </select>
+                <input type="text" id="in_nome" class="input-premium" placeholder="Produto">
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="number" id="in_qtd" class="input-premium" placeholder="Qtd">
+                    <input type="date" id="in_data" class="input-premium text-xs">
+                </div>
+                <button onclick="salvarItem()" id="btn_save" class="btn-aurora w-full">GRAVAR</button>
+            </div>
+        </div>
+
+        <!-- PERFIL -->
+        <div id="tab_perfil" class="aba-pagina">
+            <div class="glass p-8 rounded-[3rem] text-center space-y-6">
+                <div class="relative w-32 h-32 mx-auto" onclick="document.getElementById('in_avatar').click()">
+                    <img id="profile_pic_edit" src="" class="w-full h-full rounded-[2.5rem] object-cover border-4 border-orange-500">
+                    <input type="file" id="in_avatar" class="hidden" onchange="tratarFoto(this, 'picUser')">
+                </div>
+                <input type="text" id="p_nome" class="input-premium" placeholder="Nome">
+                <input type="text" id="p_cargo" class="input-premium" placeholder="Cargo">
+                <input type="text" id="p_loja" class="input-premium" placeholder="Loja Principal">
+                <button onclick="salvarPerfil()" class="btn-aurora w-full">SALVAR PERFIL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAV BAR -->
+    <nav class="nav-bar">
+        <button onclick="mudarAba('home')" class="nav-btn ativa" id="b_home"><i class="fas fa-home text-lg"></i><span>Início</span></button>
+        <button onclick="mudarAba('estoque')" class="nav-btn" id="b_estoque"><i class="fas fa-boxes-stacked text-lg"></i><span>Estoque</span></button>
+        <button onclick="mudarAba('add')" class="nav-btn" id="b_add"><div class="w-12 h-12 bg-orange-500 rounded-2xl flex items-center justify-center -mt-8 shadow-lg rotate-45"><i class="fas fa-plus text-white -rotate-45"></i></div></button>
+        <button onclick="mudarAba('suporte')" class="nav-btn" id="b_suporte"><i class="fas fa-headset text-lg"></i><span>Suporte</span></button>
+        <button onclick="mudarAba('chat')" class="nav-btn" id="b_chat"><i class="fas fa-comments text-lg"></i><span>Chat</span></button>
+        <button onclick="mudarAba('loja')" class="nav-btn" id="b_loja"><i class="fas fa-store text-lg"></i><span>Loja</span></button>
+    </nav>
+</div>
+
+<script>
+const DB = {
+    set: (k,v) => localStorage.setItem(k, JSON.stringify(v)),
+    get: (k) => JSON.parse(localStorage.getItem(k)) || []
+};
+
+let sessao = JSON.parse(localStorage.getItem('au_v45_sess')) || null;
+let picProd = "", picUser = "";
+let currentCalDate = new Date(2026, 0, 1);
+
+// LÓGICA IA AURORA
+const IA_KNOWLEDGE = {
+    "fifo": "FIFO ou PEPS (Primeiro que Entra, Primeiro que Sai) é essencial na Aurora. Produtos que vencem antes devem ficar na frente da gôndola.",
+    "peps": "PEPS garante que lotes antigos saiam antes dos novos para evitar perdas e manter a qualidade.",
+    "ruptura": "Se houver falta de item na gôndola e no estoque, relate imediatamente via Suporte.",
+    "uniforme": "Solicite bota, jaleco, japona ou térmicas na aba Suporte da barra inferior.",
+    "validade": "O painel inicial destaca itens com menos de 10 dias de validade. Priorize a venda deles.",
+    "merch": "Você pode solicitar etiquetas, fitas cross, wobblers e cartazes na aba Suporte.",
+    "limpeza": "Manter a gôndola higienizada faz parte do padrão de qualidade Aurora."
+};
+
+function perguntarIA() {
+    const inp = document.getElementById('ia_input');
+    const txt = inp.value.toLowerCase().trim();
+    if(!txt) return;
+    const container = document.getElementById('ia_container');
+    container.innerHTML += `<div class="msg msg-me">${inp.value}</div>`;
+    inp.value = "";
+    setTimeout(() => {
+        let resp = "Desculpe, sou programada apenas para dúvidas profissionais (Aurora/Trabalho). Pergunte sobre FIFO, Uniformes, Merchandising ou Validades.";
+        for (let key in IA_KNOWLEDGE) { if(txt.includes(key)) { resp = IA_KNOWLEDGE[key]; break; } }
+        container.innerHTML += `<div class="msg msg-ia">${resp}</div>`;
+        container.scrollTop = container.scrollHeight;
+    }, 600);
+}
+
+// RESTANTE DO APP
+function mudarAba(id) {
+    document.querySelectorAll('.aba-pagina').forEach(a => a.classList.remove('ativa'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('ativa'));
+    document.getElementById('tab_' + id).classList.add('ativa');
+    if(document.getElementById('b_' + id)) document.getElementById('b_' + id).classList.add('ativa');
+    if(id === 'agenda') generateCalendar();
+    if(id === 'chat') { renderChat(); window.chatInt = setInterval(renderChat, 3000); } else { clearInterval(window.chatInt); }
+    renderApp();
+}
+
+function trocarTela(id) { document.querySelectorAll('.tela-mestra').forEach(t => t.classList.remove('ativa')); document.getElementById(id).classList.add('ativa'); }
+
+function registrar() {
+    const n = document.getElementById('reg_nome').value, e = document.getElementById('reg_email').value, p = document.getElementById('reg_pass').value;
+    if(!n || !e || !p) return alert("Preencha tudo!");
+    let users = DB.get('au_v45_users');
+    users.push({nome: n, email: e, senha: p, cargo: "Elite", pic: ""});
+    DB.set('au_v45_users', users);
+    alert("Pronto!"); irParaLogin();
+}
+
+function fazerLogin() {
+    const e = document.getElementById('log_email').value, p = document.getElementById('log_pass').value;
+    let users = DB.get('au_v45_users');
+    const u = users.find(x => x.email === e && x.senha === p);
+    if(u) { sessao = u; localStorage.setItem('au_v45_sess', JSON.stringify(u)); entrarApp(); } 
+    else { alert("Falha no login."); }
+}
+
+function entrarApp() { trocarTela('TELA_APP'); carregarPerfilUI(); mudarAba('home'); }
+function logout() { localStorage.removeItem('au_v45_sess'); location.reload(); }
+
+function carregarPerfilUI() {
+    document.getElementById('header_nome').innerText = sessao.nome.toUpperCase();
+    document.getElementById('header_cargo').innerText = (sessao.cargo || "SUPERVISOR").toUpperCase();
+    const pic = sessao.pic || `https://ui-avatars.com/api/?name=${sessao.nome}&background=F7941D&color=fff&bold=true`;
+    document.getElementById('header_pic').src = pic;
+    document.getElementById('profile_pic_edit').src = pic;
+    document.getElementById('p_nome').value = sessao.nome;
+    document.getElementById('p_cargo').value = sessao.cargo || "";
+    document.getElementById('p_loja').value = sessao.loja || "";
+}
+
+function salvarPerfil() {
+    let users = DB.get('au_v45_users');
+    const idx = users.findIndex(u => u.email === sessao.email);
+    users[idx] = {...users[idx], nome: document.getElementById('p_nome').value, cargo: document.getElementById('p_cargo').value, loja: document.getElementById('p_loja').value};
+    if(picUser) { users[idx].pic = picUser; document.getElementById('header_pic').src = picUser; }
+    sessao = users[idx];
+    DB.set('au_v45_users', users);
+    localStorage.setItem('au_v45_sess', JSON.stringify(sessao));
+    alert("Perfil Salvo!"); carregarPerfilUI();
+}
+
+function salvarItem() {
+    const id = document.getElementById('edit_id').value, n = document.getElementById('in_nome').value, d = document.getElementById('in_data').value, q = document.getElementById('in_qtd').value, l = document.getElementById('in_loc').value;
+    if(!n || !d) return alert("Preencha Nome e Data!");
+    let prods = DB.get('au_v45_prods');
+    if(id) {
+        const idx = prods.findIndex(p => p.id == id);
+        prods[idx] = {...prods[idx], nome:n, data:d, qty:q, loc:l};
+        if(picProd) prods[idx].img = picProd;
+    } else {
+        prods.push({ id: Date.now(), user: sessao.email, nome: n, data: d, qty: q, loc: l, img: picProd });
+    }
+    DB.set('au_v45_prods', prods);
+    document.getElementById('edit_id').value = ""; document.getElementById('in_nome').value = "";
+    document.getElementById('prev_foto').classList.add('hidden'); document.getElementById('txt_foto').classList.remove('hidden');
+    picProd = ""; mudarAba('home');
+}
+
+function editarItem(id) {
+    const p = DB.get('au_v45_prods').find(x => x.id == id);
+    document.getElementById('edit_id').value = p.id;
+    document.getElementById('in_nome').value = p.nome;
+    document.getElementById('in_data').value = p.data;
+    document.getElementById('in_qtd').value = p.qty;
+    document.getElementById('in_loc').value = p.loc;
+    if(p.img) { document.getElementById('prev_foto').src = p.img; document.getElementById('prev_foto').classList.remove('hidden'); document.getElementById('txt_foto').classList.add('hidden'); }
+    document.getElementById('form_title').innerText = "Editar Item";
+    mudarAba('add');
+}
+
+function renderApp() {
+    if(!sessao) return;
+    let prods = DB.get('au_v45_prods'), meus = prods.filter(p => p.user === sessao.email);
+    const le = document.getElementById('lista_est'), ll = document.getElementById('lista_loj'), feed = document.getElementById('feed_noticias');
+    le.innerHTML = ll.innerHTML = feed.innerHTML = "";
+    let cC=0; const hoje = new Date().setHours(0,0,0,0);
+    meus.forEach(p => {
+        const diff = Math.ceil((new Date(p.data + "T00:00:00") - hoje) / 86400000);
+        const col = diff <= 10 ? "text-red-500 font-black" : "text-emerald-400";
+        const card = `<div class="glass p-4 flex items-center gap-3 rounded-2xl"><img src="${p.img || 'https://via.placeholder.com/60'}" class="w-12 h-12 rounded-xl object-cover shadow-lg"><div class="flex-1"><h4 class="font-bold text-xs uppercase text-white truncate w-32">${p.nome}</h4><p class="text-[9px] font-bold ${col}">${diff} dias</p></div><div class="flex gap-2"><button onclick="editarItem(${p.id})" class="text-blue-500"><i class="fas fa-edit"></i></button><button onclick="deletarProd(${p.id})" class="text-red-500"><i class="fas fa-trash"></i></button></div></div>`;
+        if (diff <= 10) { cC++; feed.innerHTML += `<div class="glass p-4 border-l-4 border-red-600 mb-2"><p class="text-xs font-black uppercase text-red-500">${p.nome}</p><p class="text-[9px] text-slate-400">Vence em ${diff} dias.</p></div>`; }
+        if (p.loc === 'estoque') le.innerHTML += card; else ll.innerHTML += card;
+    });
+    document.getElementById('crit_count').innerText = cC;
+}
+
+function deletarProd(id) { if(confirm("Deseja apagar?")) { DB.set('au_v45_prods', DB.get('au_v45_prods').filter(p => p.id !== id)); renderApp(); } }
+
+function enviarMensagem() {
+    const txt = document.getElementById('chat_input').value; if(!txt) return;
+    let msgs = DB.get('au_v45_chat_global');
+    msgs.push({ user: sessao.nome, pic: sessao.pic, cargo: sessao.cargo, text: txt, id: sessao.email });
+    DB.set('au_v45_chat_global', msgs.slice(-25));
+    document.getElementById('chat_input').value = ""; renderChat();
+}
+
+function renderChat() {
+    const msgs = DB.get('au_v45_chat_global');
+    document.getElementById('chat_container').innerHTML = msgs.map(m => `<div class="msg ${m.id===sessao.email?'msg-me':'msg-other'}"><span class="text-[8px] font-black opacity-50 block uppercase">${m.user}</span>${m.text}</div>`).join('');
+}
+
+function zapSuporte() {
+    const lj = document.getElementById('msg_loja_input').value || sessao.loja || "Unidade";
+    const num = "5511945076062";
+    let msg = `*RELATÓRIO ELITE*\n*SUP:* ${sessao.nome}\n*LOJA:* ${lj}\n\n*MATERIAIS:* `;
+    document.querySelectorAll('#merch_list input:checked').forEach(i => msg += `\n✅ ${i.value}`);
+    const uni = { "Bota": "uni_bota", "Calça Térmica": "uni_calca_term", "Calça Aurora": "uni_calca_aur", "Camisa Aurora": "uni_camisa_aur", "Boné": "uni_bone", "Luva Térmica": "uni_luva_term", "Luva Corte": "uni_luva_cor", "Japona": "uni_japona", "Balaclava": "uni_bala", "Meia": "uni_meia", "Jaleco": "uni_jaleco" };
+    msg += `\n\n*UNIFORMES:*`;
+    for(let k in uni) { let v = document.getElementById(uni[k])?.value; if(v) msg += `\n- ${k}: ${v}`; }
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function generateCalendar() {
+    const grid = document.getElementById('calendar_grid'), title = document.getElementById('cal_month_name'), year = document.getElementById('cal_year').value;
+    currentCalDate.setFullYear(year); title.innerText = currentCalDate.toLocaleString('pt-br', { month: 'long' }); grid.innerHTML = "";
+    const y = currentCalDate.getFullYear(), m = currentCalDate.getMonth();
+    const firstDay = new Date(y, m, 1).getDay(), lastDay = new Date(y, m + 1, 0).getDate();
+    for(let i=0; i < firstDay; i++) grid.innerHTML += '<div></div>';
+    for(let d=1; d <= lastDay; d++) {
+        let cls = ""; if(d === 5) cls = "pay-salary"; if(d === 15 || d === lastDay) cls = "pay-benefits";
+        grid.innerHTML += `<div class="cal-day ${cls}">${d}</div>`;
+    }
+}
+
+function changeMonth(delta) { currentCalDate.setMonth(currentCalDate.getMonth() + delta); generateCalendar(); }
+
+function tratarFoto(input, target) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const img = new Image(); img.src = e.target.result;
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const size = 300; canvas.width = size; canvas.height = img.height * (size / img.width);
+            canvas.getContext('2d').drawImage(img, 0,0, canvas.width, canvas.height);
+            const base64 = canvas.toDataURL('image/jpeg', 0.6);
+            if(target === 'picUser') { picUser = base64; document.getElementById('profile_pic_edit').src = base64; } 
+            else { picProd = base64; document.getElementById('prev_foto').src = base64; document.getElementById('prev_foto').classList.remove('hidden'); document.getElementById('txt_foto').classList.add('hidden'); }
+        };
+    };
+    reader.readAsDataURL(input.files[0]);
+}
+
+function irParaCadastro() { trocarTela('TELA_CADASTRO'); }
+function irParaLogin() { trocarTela('TELA_LOGIN'); }
+if(sessao) entrarApp();
+</script>
+</body>
+</html>
